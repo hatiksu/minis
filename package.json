@@ -1,0 +1,1 @@
+{"name":"minis-journal","private":true,"scripts":{"build":"esbuild journal.jsx --bundle --minify --outfile=main.js --define:process.env.NODE_ENV=\\\"production\\\" && python scripts/build.py"},"dependencies":{"react":"19.2.0","react-dom":"19.2.0"},"devDependencies":{"esbuild":"0.25.12"}}
