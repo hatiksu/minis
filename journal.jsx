@@ -47,7 +47,7 @@ function Albums({items,onOpen}){
 function Home({onOpen}){
   return <><section className="cover"><div className="intro"><p className="kicker"><i/>Мои соцсети</p>
     <h1 className="masthead" aria-label="minis.">{[...'minis.'].map((letter,i)=><b key={i} style={{'--i':i}} aria-hidden="true">{letter}</b>)}</h1>
-    <p className="lead">Привет! Я Алёна, в сети — minis.</p><GalleryLink/></div>
+    <p className="lead">Привет!</p><GalleryLink/></div>
     <div className="cover-art"><button className="cover-photo" aria-label="Открыть альбом с обложки" onClick={()=>onOpen(posts.find(p=>p.images.includes(cover))||posts[0])}><img src={cover} alt="Алёна на прогулке" fetchPriority="high"/></button>
     <div className="print"><img src={detail} alt="Цветы из фотодневника"/><small>из фотодневника</small></div></div></section>
     <section className="section"><div className="section-title"><h2>Последние <em>альбомы</em></h2><a href="gallery.html">Все фото ↗</a></div>
