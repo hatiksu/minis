@@ -1,4 +1,4 @@
-name: Deploy minis
+name: Публикация сайта minis
 on:
   push:
     branches: [main]
@@ -14,21 +14,23 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    name: Сборка и публикация
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download repository archive
+      - name: Скачать архив репозитория
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
           tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
-      - uses: actions/setup-python@v5
+      - name: Настроить Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Sync photos
+      - name: Загрузить фотографии из Telegram
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
@@ -36,19 +38,23 @@ jobs:
         run: |
           pip install -r requirements.txt
           python scripts/sync.py
-      - uses: actions/configure-pages@v5
-      - uses: actions/setup-node@v4
+      - name: Настроить GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Настроить Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build React journal
+      - name: Собрать фотодневник на React
         run: |
           npm ci
           npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - name: Загрузить сборку сайта
+        uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
           path: public
-      - uses: actions/deploy-pages@v4
+      - name: Опубликовать сайт
+        uses: actions/deploy-pages@v4
         id: deployment
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
