@@ -49,9 +49,19 @@ function About(){
     <p className="kicker"><i/>О minis</p><h1>Алёна<em>.</em></h1><p className="lead">Мне 17 лет. В сети я — minis.</p>
     <p>Здесь мои фотографии с прогулок и ссылки на каналы, где я выкладываю видео и веду стримы.</p><GalleryLink/></section></section>
 }
+const plane='M2 11 22 3l-4 18-6-5-3 3v-6l9-7-11 6z';
+const marks={
+  Telegram:plane,'Telegram Life':plane,
+  TikTok:'M14 2h3c.4 3 2 4.7 5 5v3a9 9 0 0 1-5-1.6v8a6.5 6.5 0 1 1-7-6.5v3.4a3.1 3.1 0 1 0 4 3V2z',
+  YouTube:'M22.8 7c-.3-1.5-1.3-2.4-2.8-2.6C16 4 8 4 4 4.4 2.5 4.6 1.5 5.5 1.2 7c-.6 3.2-.6 6.8 0 10 .3 1.5 1.3 2.4 2.8 2.6 4 .4 12 .4 16 0 1.5-.2 2.5-1.1 2.8-2.6.6-3.2.6-6.8 0-10z M10 8l7 4-7 4z',
+  Twitch:'M3 2h19v13l-6 6h-5l-3 3v-3H3z M6 4v13h5v3l3-3h3l3-3V4z M10 6h2v6h-2z M15 6h2v6h-2z'
+};
+function SocialIcon({name}){
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="38" height="38" style={{flexShrink:0,padding:8,boxSizing:'border-box',borderRadius:12,background:name==='Telegram Life'?'#f5bdd1':'#f8e4ec',color:'#9d3056'}}><path fill="currentColor" fillRule="evenodd" d={marks[name]}/></svg>
+}
 function Socials(){
   return <section className="section first"><p className="kicker"><i/>minis online</p><h1>Мои <em>соцсети</em></h1>
-    <div className="platforms">{socials.map(([name,label,url])=><a key={name} href={url} target="_blank" rel="noopener"><span>{name}</span><small>{label}</small><b>↗</b></a>)}</div></section>
+    <div className="platforms">{socials.map(([name,label,url])=><a key={name} href={url} target="_blank" rel="noopener"><span style={{display:'inline-flex',alignItems:'center',gap:'clamp(8px,1.3vw,20px)'}}><SocialIcon name={name}/>{name}</span><small>{label}</small><b>↗</b></a>)}</div></section>
 }
 function Viewer({post,onClose}){
   const dialog=useRef(null), touch=useRef(null);
