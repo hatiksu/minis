@@ -43,7 +43,10 @@ async def collect(client, channel, selection):
     for group, items in posts.items():
         first, title, _ = items[0]
         anchor = min((m.id for m in messages.values() if first.grouped_id and m.grouped_id == group), default=first.id)
-        result.append(dict(channel=channel, title=title, date=first.date.isoformat(),
+        members = [m for m in messages.values() if first.grouped_id and m.grouped_id == group] or [first]
+        caption = next((m.raw_text.strip() for m in sorted(members, key=lambda x: x.id)
+                        if (m.raw_text or "").strip()), "")
+        result.append(dict(caption=caption[:240].rstrip() + ("…" if len(caption) > 240 else ""), channel=channel, title=title, date=first.date.isoformat(),
                            post=f"https://t.me/{channel}/{anchor}",
                            images=[path.relative_to(ROOT).as_posix() for _, _, path in items]))
     return result

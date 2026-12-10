@@ -14,9 +14,26 @@ const formatter = new Intl.DateTimeFormat('ru', {day:'numeric', month:'long', ye
 const day = post => formatter.format(new Date(post.date));
 const channel = post => post.channel==='minissslife'?'Лайф':'Основной';
 function Brand(){return <a className="brand" href="index.html">minis<span>.</span></a>}
+function StreamLink(){
+  const [live,setLive]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    async function check(){
+      try {
+        const response=await fetch('https://decapi.me/twitch/uptime/leafsey5',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        const uptime=response.ok ? (await response.text()).trim() : '';
+        if(active)setLive(/^\d+\s+(?:day|hour|minute|second)s?\b/i.test(uptime));
+      } catch { if(active)setLive(false); }
+    }
+    check();
+    const timer=setInterval(check,60000);
+    return ()=>{active=false;clearInterval(timer)};
+  },[]);
+  return live && <a className="stream-link" href="https://www.twitch.tv/leafsey5" target="_blank" rel="noopener"><i/>Смотреть стрим</a>;
+}
 function Header({page}){
   const [open,setOpen]=useState(false);
-  return <header><div className="bar"><Brand/><button className="menu" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>Меню</button>
+  return <header><div className="bar"><div className="brand-group"><Brand/><StreamLink/></div><button className="menu" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>Меню</button>
     <nav id="navigation" className={open?'open':''}>{pages.map(([key,label])=><a key={key} href={key+'.html'} aria-current={page===key?'page':undefined}>{label}</a>)}</nav></div></header>
 }
 function GalleryLink(){return <a className="pill" href="gallery.html">Смотреть альбомы <span>↗</span></a>}
@@ -24,7 +41,7 @@ function Albums({items,onOpen}){
   return <div className="grid">{items.map(post=><article key={post.post}>
     <button className="album" onClick={()=>onOpen(post)} aria-label={'Открыть альбом за '+day(post)+', '+channel(post)}>
       <img src={post.images[0]} alt="" loading="lazy"/>{post.images.length>1&&<span className="counter">{post.images.length} фото</span>}
-    </button><div className="caption"><time dateTime={post.date}>{day(post)}</time><span>{channel(post)}</span></div>
+    </button><div className="caption"><time dateTime={post.date}>{day(post)}</time><span>{channel(post)}</span></div>{post.caption && <p className="post-caption">{post.caption}</p>}
   </article>)}</div>
 }
 function Home({onOpen}){
@@ -63,11 +80,25 @@ function Socials(){
   return <section className="section first"><p className="kicker"><i/>minis online</p><h1>Мои <em>соцсети</em></h1>
     <div className="platforms">{socials.map(([name,label,url])=><a key={name} href={url} target="_blank" rel="noopener"><span style={{display:'inline-flex',alignItems:'center',gap:'clamp(8px,1.3vw,20px)'}}><SocialIcon name={name}/>{name}</span><small>{label}</small><b>↗</b></a>)}</div></section>
 }
+function sharedFrame(){
+  const frame=new URL(location.href).searchParams.get('frame');
+  return frame && posts.find(p=>p.images.includes(frame));
+}
 function Viewer({post,onClose}){
   const dialog=useRef(null), touch=useRef(null);
-  const [index,setIndex]=useState(0), [direction,setDirection]=useState(1);
+  const [index,setIndex]=useState(()=>Math.max(0,post.images.indexOf(new URL(location.href).searchParams.get('frame')))), [direction,setDirection]=useState(1);
   const count=post.images.length;
-  function move(step){setDirection(step);setIndex(i=>(i+step+count)%count)}
+  const [feedback,setFeedback]=useState('');
+  async function share(){
+    const url=new URL('gallery.html',location.href);
+    url.searchParams.set('frame',post.images[index]);
+    try {
+      if(navigator.share){await navigator.share({title:'minis · '+day(post),url:url.href});return}
+      await navigator.clipboard.writeText(url.href);
+      setFeedback('Ссылка скопирована');
+    } catch(error){if(error.name!=='AbortError')setFeedback(url.href)}
+  }
+  function move(step){setFeedback('');setDirection(step);setIndex(i=>(i+step+count)%count)}
   useEffect(()=>{dialog.current.showModal()},[]);
   function swipe(e){
     if(!touch.current)return;
@@ -82,12 +113,13 @@ function Viewer({post,onClose}){
     <div className="slide" onTouchStart={e=>{touch.current=e.touches[0]}} onTouchEnd={swipe}>
     <img key={index} style={{'--offset':direction*24+'px'}} src={post.images[index]} alt={'Фото '+(index+1)+' из альбома за '+day(post)}/>
     {count>1&&<><button className="prev" aria-label="Предыдущее фото" onClick={()=>move(-1)}>‹</button><button className="next" aria-label="Следующее фото" onClick={()=>move(1)}>›</button></>}</div>
-    <div className="viewer-foot"><span aria-live="polite">{index+1} / {count}</span><a href={post.post} target="_blank" rel="noopener">Пост в Telegram ↗</a></div></div></dialog>
+    {post.caption && <p className="post-caption">{post.caption}</p>}
+    <div className="viewer-foot"><button className="share" onClick={share}>Поделиться альбомом</button><span aria-live="polite">{index+1} / {count}</span><a href={post.post} target="_blank" rel="noopener">Пост в Telegram ↗</a></div>{feedback && <p role="status" className="share-result">{feedback}</p>}</div></dialog>
 }
 function App(){
   const page=document.body.dataset.page;
   const Page=({index:Home,gallery:Gallery,about:About,socials:Socials})[page]||Home;
-  const [post,setPost]=useState(null);
-  return <><Header page={page}/><main><Page onOpen={setPost}/></main><footer><Brand/></footer>{post&&<Viewer post={post} onClose={()=>setPost(null)}/>}</>
+  const [post,setPost]=useState(sharedFrame);
+  return <><Header page={page}/><main><Page onOpen={setPost}/></main><footer><Brand/></footer>{post&&<Viewer post={post} onClose={()=>{setPost(null);const url=new URL(location.href);url.searchParams.delete('frame');history.replaceState(null,'',url)}}/>}</>
 }
 createRoot(document.querySelector('#app')).render(<App/>);

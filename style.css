@@ -21,3 +21,4 @@ dialog{background:var(--paper);color:var(--ink);border:0;border-radius:14px;padd
  .slide img{animation:frame-in .25s cubic-bezier(.2,.8,.2,1) both}
  .pill span,.platforms b{transition:transform .23s}.pill:hover span,.platforms a:hover b{transform:translate(3px,-3px)}
 }
+.post-caption{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere;font-size:.88rem}.brand-group,.stream-link{display:flex;align-items:center;gap:12px}.stream-link,.share{padding:7px 12px;border-radius:20px;background:#f6dce7;color:var(--berry);font-weight:600;font-size:.8rem}.stream-link i{width:7px;height:7px;border-radius:50%;background:#c52658}.viewer-foot{flex-wrap:wrap}.share-result{overflow-wrap:anywhere;font-size:.8rem}@keyframes live-dot{70%{box-shadow:0 0 0 5px transparent}0%{box-shadow:0 0 0 0 #c5265866}}@media(prefers-reduced-motion:no-preference){.stream-link i{animation:live-dot 1.8s infinite}}
